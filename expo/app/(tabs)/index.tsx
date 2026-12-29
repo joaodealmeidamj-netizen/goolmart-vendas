@@ -9,6 +9,7 @@ import Animated from "react-native-reanimated";
 import { Avatar } from "@/components/shop/Avatar";
 import { DealCard } from "@/components/shop/DealCard";
 import { HeaderLogo } from "@/components/shop/HeaderLogo";
+import { LogoRefresh } from "@/components/shop/LogoRefresh";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { useTabScreenInsets } from "@/components/shop/useTabScreenInsets";
 import { useAccount } from "@/lib/account";
@@ -33,8 +34,8 @@ export default function HomeScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <ScrollView
-        className="bg-background"
+      <LogoRefresh
+        top={insets.top}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={[readable, { paddingTop: insets.top + space.stack, paddingBottom: insets.bottom + space.group, gap: space.item }]}
@@ -109,7 +110,7 @@ export default function HomeScreen() {
         ) : null}
         </Animated.View>
         <ProductGrid products={list} />
-      </ScrollView>
+      </LogoRefresh>
     </KeyboardAvoidingView>
   );
 }
