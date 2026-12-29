@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme, useColorScheme } from "nativewind";
-import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
+import { type ColorValue, DynamicColorIOS, Platform, StyleSheet, type ViewStyle } from "react-native";
 
 export { innerRadius, radius } from "./radius";
 
@@ -13,38 +13,47 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    background: "#ffffff",
+    foreground: "#17150e",
+    card: "#f5f5f4",
+    cardForeground: "#17150e",
+    primary: "#17150e",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#efefed",
+    secondaryForeground: "#17150e",
+    muted: "#efefed",
+    mutedForeground: "#5f5d57",
+    destructive: "#c8102e",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e5e5e2",
+    input: "#efefed",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#11100c",
+    foreground: "#f7f5ee",
+    card: "#1c1b16",
+    cardForeground: "#f7f5ee",
+    primary: "#ffd21f",
+    primaryForeground: "#17150e",
+    secondary: "#2a2822",
+    secondaryForeground: "#f7f5ee",
+    muted: "#2a2822",
+    mutedForeground: "#a8a59a",
+    destructive: "#ff5a4f",
+    destructiveForeground: "#17150e",
+    border: "#33312a",
+    input: "#2a2822",
   },
 } as const;
+
+// Idea: every price is a shelf label. The label yellow and its ink are the same in light and dark.
+export const tag = { fill: "#ffd21f", ink: "#17150e" } as const;
+
+// Barlow Condensed, the shelf-label lettering: prices and titles. Loaded in app/_layout.tsx.
+export const displayFont = "BarlowCondensed_700Bold";
+
+// Depth of what floats over a picture or the content: two soft shadows of the ink, low and close.
+export const lift: ViewStyle = { boxShadow: "0 1px 2px rgba(23, 21, 14, 0.2), 0 4px 10px rgba(23, 21, 14, 0.16)" };
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
