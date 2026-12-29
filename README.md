@@ -1,4 +1,4 @@
-# Goolmart Vendas
+# Goolmart
 
 Criar um aplicativo chamado Goolmart aplicativo de vendas
 
