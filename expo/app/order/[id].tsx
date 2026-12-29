@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { FlatList, Linking, Pressable, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/native";
@@ -8,18 +9,22 @@ import { useToast } from "@/components/ui/Toast";
 import { ActionButton } from "@/components/shop/ActionButton";
 import { mapsUrl } from "@/components/shop/LocationSync";
 import { PriceTag } from "@/components/shop/PriceTag";
+import { formatPhone } from "@/lib/account";
 import { productById } from "@/lib/catalog";
 import { dayLabel } from "@/lib/dates";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/money";
 import { repeatOrder, restoreCart, useShop } from "@/lib/shop";
-import { space } from "@/lib/theme";
+import { STORE } from "@/lib/store";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
 
 export default function OrderScreen() {
   const { id, novo } = useLocalSearchParams<{ id: string; novo?: string }>();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const c = useThemeColors();
   const order = useShop().orders.find((o) => o.id === id);
 
   if (!order) {
@@ -50,18 +55,18 @@ export default function OrderScreen() {
         contentContainerStyle={[readable, { paddingBottom: space.group }]}
         ListHeaderComponent={
           <View className="pb-inset">
-            {/* The order slip: a shelf label the width of the screen, signed with the shop's name. */}
-            <View className="gap-inline bg-tag px-margin py-inset">
-              <Text className="font-display text-[17px] leading-[22px] text-tag-foreground" style={{ letterSpacing: 2 }}>
-                GOOLMART
+            <View className="items-center gap-inline bg-primary px-margin py-group">
+              <View className="mb-stack h-[60px] w-[60px] items-center justify-center rounded-full bg-background">
+                <SymbolView {...symbolProps("checkmark.circle.fill")} size={40} tintColor={c.primary} />
+              </View>
+              <Text accessibilityRole="header" className="text-center text-[28px] font-bold text-primary-foreground">
+                {isNew ? "Pedido feito!" : `Pedido n.º ${order.number}`}
               </Text>
-              <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-tag-foreground">
-                {isNew ? "Pedido feito" : `Pedido n.º ${order.number}`}
+              <Text className="text-center text-[15px] text-primary-foreground">
+                {isNew ? `Pedido n.º ${order.number} · ${delivery}` : delivery}
               </Text>
-              <Text className="text-[17px] leading-[22px] text-tag-foreground">{delivery}</Text>
             </View>
             <View className="gap-stack px-margin pt-inset">
-              {isNew ? <Fact label="Número" value={String(order.number)} /> : null}
               {order.address ? <Fact label="Morada" value={order.address} /> : null}
               {order.location ? (
                 <Pressable
@@ -99,6 +104,7 @@ export default function OrderScreen() {
               <Text className="text-[22px] font-bold leading-[28px] text-foreground">Total</Text>
               <PriceTag value={order.total} size="lg" />
             </View>
+            <StoreCard />
           </View>
         }
       />
@@ -109,6 +115,22 @@ export default function OrderScreen() {
           <ActionButton label="Repetir pedido" trailing={formatMoney(order.subtotal)} onPress={repeat} />
         )}
       </View>
+    </View>
+  );
+}
+
+function StoreCard() {
+  const toast = useToast();
+  const open = (url: string) => Linking.openURL(url).catch(() => toast.show({ message: "Não foi possível abrir" }));
+  return (
+    <View className="mt-inset gap-stack rounded-card border border-border p-inset">
+      <Text accessibilityRole="header" className="text-[19px] font-bold text-foreground">
+        Loja Goolmart
+      </Text>
+      <Fact label="Telefone" value={STORE.phone ? `+244 ${formatPhone(STORE.phone)}` : "Ainda não disponível"} />
+      <Fact label="Localização" value={STORE.address || "Ainda não disponível"} />
+      {STORE.phone ? <ActionButton label="Ligar para a loja" onPress={() => open(`tel:+244${STORE.phone}`)} /> : null}
+      {STORE.mapsUrl ? <ActionButton label="Ver a loja no mapa" onPress={() => open(STORE.mapsUrl)} /> : null}
     </View>
   );
 }
