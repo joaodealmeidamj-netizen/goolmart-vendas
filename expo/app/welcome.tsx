@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { StatusBar } from "expo-status-bar";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
@@ -16,7 +17,8 @@ const LOGO = 112;
 export default function WelcomeScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const width = Math.min(useWindowDimensions().width, READABLE_WIDTH);
+  const window = useWindowDimensions();
+  const width = Math.min(window.width, READABLE_WIDTH);
   const launched = useLaunched();
   const logo = useRef<ComponentRef<typeof View>>(null);
   const [step, setStep] = useState(0);
@@ -52,28 +54,29 @@ export default function WelcomeScreen() {
   };
 
   if (!started) {
+    // Measures come from the 837 × 1879 artwork; short screens shrink it so nothing overlaps.
+    const art = Math.min(width, window.height * 0.47);
+    const s = art / 837;
     return (
-      <View className="flex-1 items-center bg-background px-margin" style={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }}>
-        <View className="w-full flex-1 items-center justify-center" style={{ maxWidth: READABLE_WIDTH }}>
-          <View
-            ref={logo}
-            style={{ width: LOGO, height: LOGO, opacity: launched ? 1 : 0 }}
-            onLayout={() => logo.current?.measureInWindow((x, y) => setLogoTarget({ x, y, size: LOGO }))}
-          >
-            <Image source={require("../assets/icon.png")} style={{ width: LOGO, height: LOGO, borderRadius: LOGO / 4 }} accessibilityLabel="Goolmart" />
-          </View>
-          <Text accessibilityRole="header" className="pt-group text-center text-[24px] font-bold text-foreground">
+      <View className="flex-1 items-center overflow-hidden" style={{ backgroundColor: "#FFFFFF" }}>
+        <StatusBar style="dark" />
+        <Image source={require("../assets/welcome/top.png")} style={{ width: art, height: 945 * s }} accessibilityLabel="Goolmart" />
+        <Image source={require("../assets/welcome/bottom.png")} style={{ position: "absolute", bottom: 0, width: art, height: 689 * s }} />
+        <View className="items-center" style={{ width: art, marginTop: 25 * s }}>
+          <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 60 * s, fontWeight: "800", color: "#0A0A0A" }}>
             Bem-vindo à Goolmart
           </Text>
-          <Text className="pt-stack text-center text-[15px] text-muted-foreground">Faz as tuas compras e recebe-as onde estás.</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 14 * s, fontSize: 36 * s, color: "#58585A" }}>
+            Faz as tuas compras e recebe-as onde estás.
+          </Text>
         </View>
         <Pressable
           accessibilityRole="button"
           onPress={() => setStarted(true)}
-          className="min-h-[54px] w-full items-center justify-center rounded-full bg-primary active:opacity-80"
-          style={{ maxWidth: READABLE_WIDTH }}
+          className="items-center justify-center rounded-full active:opacity-80"
+          style={{ position: "absolute", bottom: Math.max(insets.bottom + 8, 127 * s), width: 738 * s, height: Math.max(48, 126 * s), backgroundColor: "#0A8D00" }}
         >
-          <Text className="text-[17px] font-bold text-primary-foreground">Continuar</Text>
+          <Text style={{ fontSize: 42 * s, fontWeight: "700", color: "#FFFFFF" }}>Continuar</Text>
         </Pressable>
       </View>
     );
