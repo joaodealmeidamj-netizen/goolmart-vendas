@@ -17,7 +17,7 @@ export const palette = {
     foreground: "#17150e",
     card: "#f5f5f4",
     cardForeground: "#17150e",
-    primary: "#17150e",
+    primary: "#1c8200",
     primaryForeground: "#ffffff",
     secondary: "#efefed",
     secondaryForeground: "#17150e",
@@ -47,7 +47,9 @@ export const palette = {
 } as const;
 
 // Idea: every price is a shelf label. The label yellow and its ink are the same in light and dark.
-export const tag = { fill: "#ffd21f", ink: "#17150e" } as const;
+export const brand = { green: "#23a100", cyan: "#00d2eb", blue: "#007fa3", yellow: "#ffd012", black: "#000000" } as const;
+
+export const tag = { fill: "#ffd012", ink: "#17150e" } as const;
 
 // Barlow Condensed, the shelf-label lettering: prices and titles. Loaded in app/_layout.tsx.
 export const displayFont = "BarlowCondensed_700Bold";

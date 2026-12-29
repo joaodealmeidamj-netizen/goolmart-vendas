@@ -1,4 +1,4 @@
-export type CategoryId = "frescos" | "mercearia" | "talho" | "padaria" | "bebidas";
+export type CategoryId = "frescos" | "mercearia" | "talho" | "padaria" | "bebidas" | "eletronicos" | "moda" | "casa" | "beleza" | "brinquedos";
 
 export type Product = {
   id: string;
@@ -20,6 +20,23 @@ export const categories: { id: CategoryId; name: string }[] = [
   { id: "talho", name: "Talho e lacticínios" },
   { id: "padaria", name: "Padaria" },
   { id: "bebidas", name: "Bebidas" },
+  { id: "eletronicos", name: "Eletrónicos" },
+  { id: "moda", name: "Moda" },
+  { id: "casa", name: "Casa" },
+  { id: "beleza", name: "Beleza" },
+  { id: "brinquedos", name: "Brinquedos" },
+];
+
+export type DepartmentId = "supermercado" | "eletronicos" | "moda" | "casa" | "beleza" | "brinquedos";
+
+/** The shop's main sections, as shown on the home screen. */
+export const departments: { id: DepartmentId; name: string; image: number; categories: CategoryId[] }[] = [
+  { id: "supermercado", name: "Supermercado", image: require("../assets/home/cat-supermercado.jpg"), categories: ["frescos", "mercearia", "talho", "padaria", "bebidas"] },
+  { id: "eletronicos", name: "Eletrónicos", image: require("../assets/home/cat-eletronicos.jpg"), categories: ["eletronicos"] },
+  { id: "moda", name: "Moda", image: require("../assets/home/cat-moda.jpg"), categories: ["moda"] },
+  { id: "casa", name: "Casa", image: require("../assets/home/cat-casa.jpg"), categories: ["casa"] },
+  { id: "beleza", name: "Beleza", image: require("../assets/home/cat-beleza.jpg"), categories: ["beleza"] },
+  { id: "brinquedos", name: "Brinquedos", image: require("../assets/home/cat-brinquedos.jpg"), categories: ["brinquedos"] },
 ];
 
 export const products: Product[] = [
@@ -35,7 +52,14 @@ export const products: Product[] = [
   { id: "agua", name: "Água sem gás", unit: "5 L", price: 900, category: "bebidas", image: require("../assets/products/agua.jpg"), about: "Garrafão de água mineral natural." },
   { id: "feijao", name: "Feijão manteiga", unit: "1 kg", price: 2400, category: "mercearia", image: require("../assets/products/feijao.jpg"), about: "Feijão manteiga seco, cremoso depois de cozido." },
   { id: "sumo", name: "Sumo de laranja", unit: "1 L", price: 2200, category: "bebidas", image: require("../assets/products/sumo.jpg"), about: "Sumo de laranja espremido, sem açúcar adicionado." },
+  { id: "telefone", name: "Smartphone", unit: "1 unidade", price: 99900, was: 124900, category: "eletronicos", image: require("../assets/products/telefone.jpg"), about: "Telemóvel com ecrã grande." },
+  { id: "sapatilhas", name: "Sapatilhas", unit: "1 par", price: 45900, was: 65900, category: "moda", image: require("../assets/products/sapatilhas.jpg"), about: "Sapatilhas brancas e pretas para o dia a dia." },
+  { id: "fritadeira", name: "Fritadeira sem óleo", unit: "1 unidade", price: 74900, was: 99900, category: "casa", image: require("../assets/products/fritadeira.jpg"), about: "Fritadeira de ar quente para cozinhar com pouco óleo." },
+  { id: "detergente", name: "Detergente OMO", unit: "1 saco", price: 6900, was: 11500, category: "mercearia", image: require("../assets/products/detergente.jpg"), about: "Detergente em pó para a roupa." },
 ];
+
+/** The products shown under "Produtos em Destaque". */
+export const featuredIds = ["telefone", "sapatilhas", "fritadeira", "detergente"];
 
 const byId = new Map(products.map((p) => [p.id, p]));
 

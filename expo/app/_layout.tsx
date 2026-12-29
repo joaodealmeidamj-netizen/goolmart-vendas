@@ -102,6 +102,7 @@ export default function RootLayout() {
                     }}
                   >
                     <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="orders" options={{ headerShown: true, title: "Os meus pedidos" }} />
                     <Stack.Screen name="checkout" options={{ headerShown: true, title: "Finalizar pedido" }} />
                     <Stack.Screen name="order/[id]" options={{ headerShown: true, title: "Pedido" }} />
                   </Stack>

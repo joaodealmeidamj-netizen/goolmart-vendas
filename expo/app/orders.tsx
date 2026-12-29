@@ -2,9 +2,9 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/native";
-import { useTabScreenInsets } from "@/components/shop/useTabScreenInsets";
 import { productById } from "@/lib/catalog";
 import { dayLabel } from "@/lib/dates";
 import { readable } from "@/lib/layout";
@@ -15,12 +15,12 @@ import { space, useThemeColors } from "@/lib/theme";
 
 export default function OrdersScreen() {
   const { orders } = useShop();
-  const insets = useTabScreenInsets();
+  const insets = useSafeAreaInsets();
   const hasSamples = orders.some((o) => o.sample);
 
   if (orders.length === 0) {
     return (
-      <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <View className="flex-1 bg-background" style={{ paddingBottom: insets.bottom }}>
         <EmptyState
           title="Ainda sem pedidos"
           description="Os pedidos que fizer ficam aqui, prontos a repetir."
@@ -35,12 +35,9 @@ export default function OrdersScreen() {
       className="bg-background"
       data={orders}
       keyExtractor={(o) => o.id}
-      contentContainerStyle={[readable, { paddingTop: insets.top + space.stack, paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.group }]}
+      contentContainerStyle={[readable, { paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.group }]}
       ListHeaderComponent={
         <View className="pb-stack">
-          <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground">
-            Pedidos
-          </Text>
           {hasSamples ? (
             <View className="flex-row items-center justify-between">
               <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">Estes são pedidos de exemplo.</Text>
