@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatPhone, signUp } from "@/lib/account";
@@ -80,7 +80,8 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <Animated.View entering={FadeIn.duration(350)} style={{ flex: 1, backgroundColor: c.background }}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, alignItems: "center", paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }}
@@ -164,5 +165,6 @@ export default function WelcomeScreen() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </Animated.View>
   );
 }

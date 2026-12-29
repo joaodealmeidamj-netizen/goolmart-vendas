@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
     "scheme": "pbc5df04a31414881b50fdcb46273f017",
     "platforms": [
       "ios",
@@ -24,6 +25,14 @@
     "plugins": [
       "./plugins/lovable-android-min-sdk",
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/icon.png",
+          "imageWidth": 180
+        }
+      ],
       "expo-asset",
       "expo-status-bar",
       "expo-web-browser",

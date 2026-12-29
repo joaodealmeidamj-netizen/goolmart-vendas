@@ -4,6 +4,8 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 
+import Animated from "react-native-reanimated";
+
 import { Avatar } from "@/components/shop/Avatar";
 import { DealCard } from "@/components/shop/DealCard";
 import { HeaderLogo } from "@/components/shop/HeaderLogo";
@@ -12,12 +14,15 @@ import { useTabScreenInsets } from "@/components/shop/useTabScreenInsets";
 import { useAccount } from "@/lib/account";
 import { featuredIds, findProducts, productById, products } from "@/lib/catalog";
 import { READABLE_WIDTH, readable } from "@/lib/layout";
+import { useEntrance } from "@/lib/motion";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 export default function HomeScreen() {
   const c = useThemeColors();
   const account = useAccount();
+  // A rise on the first visit, right after the account is created.
+  const enter = useEntrance("home");
   const insets = useTabScreenInsets();
   const [query, setQuery] = useState("");
   const width = Math.min(useWindowDimensions().width, READABLE_WIDTH);
@@ -46,6 +51,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <Animated.View entering={enter(0)}>
         <View className="flex-row gap-stack px-inset">
           <View className="min-h-[48px] flex-1 flex-row items-center gap-stack rounded-full bg-input px-inset">
             <SymbolView {...symbolProps("magnifyingglass")} size={20} tintColor={c.foreground} />
@@ -61,12 +67,15 @@ export default function HomeScreen() {
             />
           </View>
         </View>
+        </Animated.View>
 
         {searching ? null : (
           <>
+            <Animated.View entering={enter(1)}>
             <View className="mx-inset">
               <Image source={require("../../assets/home/banner.jpg")} accessibilityLabel="Tudo o que precisas, num só lugar" style={{ width: inner, aspectRatio: 730 / 213, borderRadius: 16 }} />
             </View>
+            </Animated.View>
 
             {featuredIds.length === 0 ? null : (
               <>
@@ -91,12 +100,14 @@ export default function HomeScreen() {
           </>
         )}
 
+        <Animated.View entering={enter(2)}>
         <Text accessibilityRole="header" className="px-inset pt-stack text-[19px] font-bold text-foreground">
           {searching ? "Resultados" : "Todos os produtos"}
         </Text>
         {list.length === 0 ? (
           <Text className="px-inset text-[15px] text-muted-foreground">{searching ? `Não encontrámos “${query.trim()}”.` : "Ainda não há produtos na loja."}</Text>
         ) : null}
+        </Animated.View>
         <ProductGrid products={list} />
       </ScrollView>
     </KeyboardAvoidingView>

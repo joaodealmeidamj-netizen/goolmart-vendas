@@ -4,7 +4,9 @@ import "../global.css";
 import { BarlowCondensed_700Bold, useFonts } from "@expo-google-fonts/barlow-condensed";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
@@ -23,13 +25,18 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { useAccount } from "../lib/account";
 import { useLockEnabled } from "../lib/lock";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
+import { navigationThemes, palette, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
   documentElement: { classList: { toggle(token: string, force?: boolean): void } };
 };
+
+// Without these, Android shows its dark window background while the app loads and between screens.
+SystemUI.setBackgroundColorAsync(palette.light.background).catch(() => {});
+// The system's launch screen stays until the app's own is drawn (LaunchSplash hides it).
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
 
