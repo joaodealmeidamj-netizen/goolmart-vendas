@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 /** Who is shopping. Kept on the phone only; the number is not verified until SMS codes are added. */
-export type Account = { phone: string; name: string; photo?: string };
+export type Place = { latitude: number; longitude: number; accuracy?: number; at: number };
+export type Account = { phone: string; name: string; photo?: string; location?: Place };
 
 const KEY = "goolmart:account:v1";
 // undefined while storage is still answering.
@@ -29,6 +30,10 @@ export const useAccount = () => useSyncExternalStore(subscribe, read, read);
 export function signUp(next: Account) {
   set(next);
   AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+}
+
+export function saveLocation(location: Place | undefined) {
+  if (account) signUp({ ...account, location });
 }
 
 export function signOut() {

@@ -48,6 +48,7 @@ export default function ProfileScreen() {
 
       <Row icon="pencil" label="Editar perfil" href="/profile-edit" />
       <Row icon="shippingbox" label="Entregas" href="/deliveries" />
+      <Row icon="mappin" label="A minha localização" href="/location" />
       <View className="min-h-[60px] flex-row items-center gap-item border-b border-border">
         <SymbolView {...symbolProps("lock")} size={24} tintColor={c.primary} />
         <View className="flex-1">

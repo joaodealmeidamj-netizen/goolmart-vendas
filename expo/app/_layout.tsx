@@ -17,6 +17,7 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { AppLock } from "../components/shop/AppLock";
+import { LocationSync } from "../components/shop/LocationSync";
 import { LaunchSplash } from "../components/shop/LaunchSplash";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { useAccount } from "../lib/account";
@@ -114,6 +115,7 @@ export default function RootLayout() {
                       <Stack.Screen name="deliveries" options={{ headerShown: true, title: "Entregas" }} />
                       <Stack.Screen name="offers" options={{ headerShown: true, title: "Ofertas da semana" }} />
                       <Stack.Screen name="profile-edit" options={{ headerShown: true, title: "Editar perfil" }} />
+                      <Stack.Screen name="location" options={{ headerShown: true, title: "A minha localização" }} />
                       <Stack.Screen name="help" options={{ headerShown: true, title: "Ajuda" }} />
                       <Stack.Screen name="checkout" options={{ headerShown: true, title: "Finalizar pedido" }} />
                       <Stack.Screen name="order/[id]" options={{ headerShown: true, title: "Pedido" }} />
@@ -121,6 +123,7 @@ export default function RootLayout() {
                   </Stack>
                 </ExpandHost>
                 <ToastHost />
+                <LocationSync />
                 <AppLock />
                 <LaunchSplash />
               </ThemeProvider>

@@ -1,0 +1,40 @@
+import * as Location from "expo-location";
+import { useEffect } from "react";
+import { AppState } from "react-native";
+
+import { saveLocation, useAccount } from "@/lib/account";
+import { useLaunched } from "@/lib/launch";
+
+/**
+ * Like other apps: the phone asks once for permission after sign-up, then the delivery point
+ * is refreshed each time the app is opened. Only while the app is in use, never in the background.
+ */
+export function LocationSync() {
+  const signedIn = Boolean(useAccount());
+  const launched = useLaunched();
+
+  useEffect(() => {
+    if (!signedIn || !launched) return;
+    const update = async () => {
+      try {
+        let permission = await Location.getForegroundPermissionsAsync();
+        if (permission.status === "undetermined") permission = await Location.requestForegroundPermissionsAsync();
+        if (!permission.granted) return;
+        const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        saveLocation({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy ?? undefined, at: Date.now() });
+      } catch {
+        // GPS off or no fix: the last saved point stays.
+      }
+    };
+    update();
+    let previous = AppState.currentState;
+    const change = AppState.addEventListener("change", (state) => {
+      // Only a real return: the permission prompt itself just makes the app "inactive".
+      if (state === "active" && previous === "background") update();
+      previous = state;
+    });
+    return () => change.remove();
+  }, [signedIn, launched]);
+
+  return null;
+}

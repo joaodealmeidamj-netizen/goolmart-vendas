@@ -35,7 +35,7 @@ export default function ProfileEditScreen() {
   const save = () => {
     if (name.trim().length < 2) return toast.show({ message: "Escreva o seu nome" });
     if (!/^9\d{8}$/.test(phone)) return toast.show({ message: "O número deve ter 9 dígitos e começar por 9" });
-    signUp({ name: name.trim(), phone, photo });
+    signUp({ ...account, name: name.trim(), phone, photo });
     setAddress(place.trim());
     success();
     router.back();
