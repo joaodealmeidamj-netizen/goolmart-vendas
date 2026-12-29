@@ -20,6 +20,7 @@ export default function WelcomeScreen() {
   const launched = useLaunched();
   const logo = useRef<ComponentRef<typeof View>>(null);
   const [step, setStep] = useState(0);
+  const [started, setStarted] = useState(false);
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const phoneOk = /^9\d{8}$/.test(phone);
@@ -50,6 +51,34 @@ export default function WelcomeScreen() {
     else signUp({ phone, name: name.trim() });
   };
 
+  if (!started) {
+    return (
+      <View className="flex-1 items-center bg-background px-margin" style={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }}>
+        <View className="w-full flex-1 items-center justify-center" style={{ maxWidth: READABLE_WIDTH }}>
+          <View
+            ref={logo}
+            style={{ width: LOGO, height: LOGO, opacity: launched ? 1 : 0 }}
+            onLayout={() => logo.current?.measureInWindow((x, y) => setLogoTarget({ x, y, size: LOGO }))}
+          >
+            <Image source={require("../assets/icon.png")} style={{ width: LOGO, height: LOGO, borderRadius: LOGO / 4 }} accessibilityLabel="Goolmart" />
+          </View>
+          <Text accessibilityRole="header" className="pt-group text-center text-[24px] font-bold text-foreground">
+            Bem-vindo à Goolmart
+          </Text>
+          <Text className="pt-stack text-center text-[15px] text-muted-foreground">Faz as tuas compras e recebe-as onde estás.</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setStarted(true)}
+          className="min-h-[54px] w-full items-center justify-center rounded-full bg-primary active:opacity-80"
+          style={{ maxWidth: READABLE_WIDTH }}
+        >
+          <Text className="text-[17px] font-bold text-primary-foreground">Continuar</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -68,7 +97,7 @@ export default function WelcomeScreen() {
           <Animated.View style={[{ flexDirection: "row", width: width * 2 }, slide]}>
             <View style={{ width }} className="items-center px-margin pt-inset" aria-hidden={step !== 0} importantForAccessibility={step === 0 ? "auto" : "no-hide-descendants"}>
               <Text accessibilityRole="header" className="text-center text-[24px] font-bold text-foreground">
-                Bem-vindo à Goolmart
+                O teu número
               </Text>
               <Text className="pt-stack text-center text-[15px] text-muted-foreground">Escreve o teu número de telefone</Text>
               <View className="w-full flex-row gap-item pt-group">
