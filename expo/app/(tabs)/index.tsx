@@ -3,6 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 
+import { HeaderLogo } from "@/components/shop/HeaderLogo";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ProductTile } from "@/components/shop/ProductTile";
@@ -37,6 +38,7 @@ export default function ShopScreen() {
 
   const header = (
     <View className="gap-inset pb-inset">
+      <HeaderLogo />
       <Text accessibilityRole="header" className="px-margin font-display text-[34px] leading-[40px] text-foreground">
         O que falta em casa?
       </Text>
