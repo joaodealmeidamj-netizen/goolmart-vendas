@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from "react-native";
-
 export type CategoryId = "frescos" | "mercearia" | "talho" | "padaria" | "bebidas";
 
 export type Product = {
@@ -11,7 +9,8 @@ export type Product = {
   /** The price before this week's offer. */
   was?: number;
   category: CategoryId;
-  image: ImageSourcePropType;
+  /** A bundled picture, as `require` returns it. */
+  image: number;
   about: string;
 };
 
