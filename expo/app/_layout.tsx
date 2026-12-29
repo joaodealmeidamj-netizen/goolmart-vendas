@@ -116,6 +116,7 @@ export default function RootLayout() {
                       <Stack.Screen name="offers" options={{ headerShown: true, title: "Ofertas da semana" }} />
                       <Stack.Screen name="profile-edit" options={{ headerShown: true, title: "Editar perfil" }} />
                       <Stack.Screen name="location" options={{ headerShown: true, title: "A minha localização" }} />
+                      <Stack.Screen name="notifications" options={{ headerShown: true, title: "Notificações" }} />
                       <Stack.Screen name="help" options={{ headerShown: true, title: "Ajuda" }} />
                       <Stack.Screen name="checkout" options={{ headerShown: true, title: "Finalizar pedido" }} />
                       <Stack.Screen name="order/[id]" options={{ headerShown: true, title: "Pedido" }} />

@@ -9,16 +9,14 @@ import { DealCard } from "@/components/shop/DealCard";
 import { HeaderLogo } from "@/components/shop/HeaderLogo";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { useTabScreenInsets } from "@/components/shop/useTabScreenInsets";
-import { useToast } from "@/components/ui/Toast";
 import { useAccount } from "@/lib/account";
-import { departments, featuredIds, findProducts, productById, products } from "@/lib/catalog";
+import { featuredIds, findProducts, productById, products } from "@/lib/catalog";
 import { READABLE_WIDTH, readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { brand, space, useThemeColors } from "@/lib/theme";
 
 export default function HomeScreen() {
   const c = useThemeColors();
-  const toast = useToast();
   const account = useAccount();
   const insets = useTabScreenInsets();
   const [query, setQuery] = useState("");
@@ -26,7 +24,7 @@ export default function HomeScreen() {
   const inner = width - space.inset * 2;
   const deal = Math.max(112, Math.floor((inner - space.stack * 3) / 4));
   const searching = query.trim() !== "";
-  const list = searching ? findProducts(query, "tudo") : products;
+  const list = searching ? findProducts(query) : products;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -39,7 +37,7 @@ export default function HomeScreen() {
         <View className="flex-row items-center justify-between px-inset">
           <HeaderLogo />
           <View className="flex-row gap-stack">
-            <Pressable accessibilityRole="button" accessibilityLabel="Notificações" onPress={() => toast.show({ message: "Sem notificações novas" })} className="h-[44px] w-[44px] items-center justify-center">
+            <Pressable accessibilityRole="button" accessibilityLabel="Notificações" onPress={() => router.push("/notifications")} className="h-[44px] w-[44px] items-center justify-center">
               <SymbolView {...symbolProps("bell")} size={26} tintColor={c.foreground} />
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="O meu perfil" onPress={() => router.navigate("/profile")} className="h-[44px] w-[44px] items-center justify-center">
@@ -66,26 +64,8 @@ export default function HomeScreen() {
 
         {searching ? null : (
           <>
-            <Pressable accessibilityRole="button" accessibilityLabel="Tudo o que precisas, num só lugar. Comprar agora" onPress={() => router.navigate("/categories")} className="mx-inset active:opacity-90">
-              <Image source={require("../../assets/home/banner.jpg")} style={{ width: inner, aspectRatio: 730 / 213, borderRadius: 16 }} />
-            </Pressable>
-
-            <View className="flex-row justify-between px-inset">
-              {departments.map((d) => (
-                <Pressable
-                  key={d.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={d.name}
-                  onPress={() => router.navigate({ pathname: "/categories", params: { dep: d.id } })}
-                  className="items-center gap-inline active:opacity-70"
-                  style={{ width: inner / 6 }}
-                >
-                  <Image source={d.image} style={{ width: inner / 6 - 4, height: inner / 6 - 4, borderRadius: 10 }} />
-                  <Text className="text-[9px] font-semibold text-foreground" numberOfLines={1} adjustsFontSizeToFit>
-                    {d.name}
-                  </Text>
-                </Pressable>
-              ))}
+            <View className="mx-inset">
+              <Image source={require("../../assets/home/banner.jpg")} accessibilityLabel="Tudo o que precisas, num só lugar" style={{ width: inner, aspectRatio: 730 / 213, borderRadius: 16 }} />
             </View>
 
             {featuredIds.length === 0 ? null : (
