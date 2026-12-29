@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 /** Who is shopping. Kept on the phone only; the number is not verified until SMS codes are added. */
-export type Account = { phone: string; name: string };
+export type Account = { phone: string; name: string; photo?: string };
 
 const KEY = "goolmart:account:v1";
 // undefined while storage is still answering.

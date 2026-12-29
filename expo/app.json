@@ -28,7 +28,21 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "A Goolmart usa o Face ID para desbloquear a aplicação."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A Goolmart precisa das suas fotos para escolher a foto de perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.goolmartvendas.wpcx8k",

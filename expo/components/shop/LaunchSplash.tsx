@@ -5,6 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTim
 import { scheduleOnRN } from "react-native-worklets";
 
 import { finishLaunch, useLaunched, useLogoTarget } from "@/lib/launch";
+import { useLockEnabled } from "@/lib/lock";
 import { useReduceMotion } from "@/lib/motion";
 import { useThemeColors } from "@/lib/theme";
 
@@ -17,7 +18,9 @@ export function LaunchSplash() {
   const c = useThemeColors();
   const window = useWindowDimensions();
   const reduceMotion = useReduceMotion();
-  const target = useLogoTarget();
+  const header = useLogoTarget();
+  // With the lock on, the header is hidden behind the lock screen, so the logo fades instead of flying.
+  const target = useLockEnabled() ? null : header;
   const done = useLaunched();
   const root = useRef<ComponentRef<typeof View>>(null);
   const [frame, setFrame] = useState({ x: 0, y: 0, width: window.width, height: window.height });

@@ -5,8 +5,7 @@ export const tabs = [
   { name: "index", title: "Início", sf: { default: "house", selected: "house.fill" }, md: "home", web: "home" },
   { name: "categories", title: "Categorias", sf: { default: "square.grid.2x2", selected: "square.grid.2x2.fill" }, md: "grid_view", web: "grid_view" },
   { name: "cart", title: "Carrinho", sf: { default: "cart", selected: "cart.fill" }, md: "shopping_cart", web: "shopping_cart" },
-  { name: "offers", title: "Promoções", sf: { default: "tag", selected: "tag.fill" }, md: "sell", web: "sell" },
-  { name: "more", title: "Mais", sf: { default: "ellipsis", selected: "ellipsis" }, md: "more_horiz", web: "more_horiz" },
+  { name: "profile", title: "Perfil", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
 ] as const;
 
 // The selected tab is the logo's blue on a pale cyan pill.

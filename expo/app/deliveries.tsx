@@ -13,7 +13,7 @@ import { clearSampleOrders, type Order, useShop } from "@/lib/shop";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
-export default function OrdersScreen() {
+export default function DeliveriesScreen() {
   const { orders } = useShop();
   const insets = useSafeAreaInsets();
   const hasSamples = orders.some((o) => o.sample);
@@ -22,7 +22,7 @@ export default function OrdersScreen() {
     return (
       <View className="flex-1 bg-background" style={{ paddingBottom: insets.bottom }}>
         <EmptyState
-          title="Ainda sem pedidos"
+          title="Ainda sem entregas"
           description="Os pedidos que fizer ficam aqui, prontos a repetir."
           action={{ label: "Ir às compras", onPress: () => router.navigate("/") }}
         />
@@ -56,6 +56,14 @@ export default function OrdersScreen() {
   );
 }
 
+/** What the app knows from the chosen window. It does not track the van. */
+function status(order: Order) {
+  if (order.sample) return "Entregue (exemplo)";
+  const end = /–(\d+)h/.exec(order.hours)?.[1];
+  const closes = new Date(order.deliverAt).setHours(Number(end ?? 23), 0, 0, 0);
+  return Date.now() < closes ? `Agendada: ${dayLabel(order.deliverAt)}, ${order.hours}` : "O horário de entrega já passou";
+}
+
 function Separator() {
   return <View className="h-hairline bg-border" />;
 }
@@ -71,6 +79,7 @@ function OrderRow({ order }: { order: Order }) {
       className="flex-row items-center gap-item py-item active:opacity-60"
     >
       <View className="flex-1 gap-stack">
+        <Text className="text-[13px] font-bold text-primary">{status(order)}</Text>
         <View className="flex-row items-baseline justify-between gap-item">
           <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{day.charAt(0).toUpperCase() + day.slice(1)}</Text>
           <Text className="text-[17px] leading-[22px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>

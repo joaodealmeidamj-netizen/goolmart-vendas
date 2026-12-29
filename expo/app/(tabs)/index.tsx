@@ -4,11 +4,13 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 
+import { Avatar } from "@/components/shop/Avatar";
 import { DealCard } from "@/components/shop/DealCard";
 import { HeaderLogo } from "@/components/shop/HeaderLogo";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { useTabScreenInsets } from "@/components/shop/useTabScreenInsets";
 import { useToast } from "@/components/ui/Toast";
+import { useAccount } from "@/lib/account";
 import { departments, featuredIds, findProducts, productById, products } from "@/lib/catalog";
 import { READABLE_WIDTH, readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
@@ -17,6 +19,7 @@ import { brand, space, useThemeColors } from "@/lib/theme";
 export default function HomeScreen() {
   const c = useThemeColors();
   const toast = useToast();
+  const account = useAccount();
   const insets = useTabScreenInsets();
   const [query, setQuery] = useState("");
   const width = Math.min(useWindowDimensions().width, READABLE_WIDTH);
@@ -39,8 +42,8 @@ export default function HomeScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Notificações" onPress={() => toast.show({ message: "Sem notificações novas" })} className="h-[44px] w-[44px] items-center justify-center">
               <SymbolView {...symbolProps("bell")} size={26} tintColor={c.foreground} />
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="A minha conta" onPress={() => router.navigate("/more")} className="h-[44px] w-[44px] items-center justify-center rounded-full" style={{ backgroundColor: brand.cyan }}>
-              <SymbolView {...symbolProps("person.fill")} size={26} tintColor="#06283d" />
+            <Pressable accessibilityRole="button" accessibilityLabel="O meu perfil" onPress={() => router.navigate("/profile")} className="h-[44px] w-[44px] items-center justify-center">
+              <Avatar photo={account?.photo} size={44} />
             </Pressable>
           </View>
         </View>

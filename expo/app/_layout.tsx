@@ -16,9 +16,11 @@ import { LovablePreviewTextSelection } from "../components/lovable-preview-text-
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { AppLock } from "../components/shop/AppLock";
 import { LaunchSplash } from "../components/shop/LaunchSplash";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { useAccount } from "../lib/account";
+import { useLockEnabled } from "../lib/lock";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -62,6 +64,7 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
   const account = useAccount();
+  const lockEnabled = useLockEnabled();
   // The shelf-label lettering; the app still opens in the system face if it fails to load.
   const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_700Bold });
 
@@ -78,7 +81,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (account === undefined || !entranceReady || (!fontsLoaded && !fontError)) return null;
+  if (account === undefined || lockEnabled === undefined || !entranceReady || (!fontsLoaded && !fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -108,13 +111,17 @@ export default function RootLayout() {
                     </Stack.Protected>
                     <Stack.Protected guard={account !== null}>
                       <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
-                      <Stack.Screen name="orders" options={{ headerShown: true, title: "Os meus pedidos" }} />
+                      <Stack.Screen name="deliveries" options={{ headerShown: true, title: "Entregas" }} />
+                      <Stack.Screen name="offers" options={{ headerShown: true, title: "Ofertas da semana" }} />
+                      <Stack.Screen name="profile-edit" options={{ headerShown: true, title: "Editar perfil" }} />
+                      <Stack.Screen name="help" options={{ headerShown: true, title: "Ajuda" }} />
                       <Stack.Screen name="checkout" options={{ headerShown: true, title: "Finalizar pedido" }} />
                       <Stack.Screen name="order/[id]" options={{ headerShown: true, title: "Pedido" }} />
                     </Stack.Protected>
                   </Stack>
                 </ExpandHost>
                 <ToastHost />
+                <AppLock />
                 <LaunchSplash />
               </ThemeProvider>
             </LovableSimulatorGuard>
