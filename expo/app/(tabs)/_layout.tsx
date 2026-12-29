@@ -1,24 +1,21 @@
-import { NativeTabs } from "expo-router/native-tabs";
+import { Tabs } from "expo-router/js-tabs";
 
-import { usePlatformTabsOptions } from "@/components/native";
+import { GoolmartTabBar } from "@/components/goolmart-tab-bar";
 import { countItems } from "@/lib/cart";
 import { useShop } from "@/lib/shop";
-import { tabColors, tabs } from "@/lib/tabs";
-import { useAppColorScheme } from "@/lib/theme";
+import { tabs } from "@/lib/tabs";
 
 export default function TabsLayout() {
-  const options = usePlatformTabsOptions();
-  const { accent, accentTint } = tabColors[useAppColorScheme()];
   const inCart = countItems(useShop().cart);
   return (
-    <NativeTabs {...options} tintColor={accent} indicatorColor={accentTint} labelVisibilityMode="labeled">
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <GoolmartTabBar {...props} />}>
       {tabs.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
-          <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
-          <NativeTabs.Trigger.Label>{tab.title}</NativeTabs.Trigger.Label>
-          {tab.name === "cart" && inCart > 0 ? <NativeTabs.Trigger.Badge>{String(inCart)}</NativeTabs.Trigger.Badge> : null}
-        </NativeTabs.Trigger>
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{ title: tab.title, tabBarBadge: tab.name === "cart" && inCart > 0 ? inCart : undefined }}
+        />
       ))}
-    </NativeTabs>
+    </Tabs>
   );
 }
