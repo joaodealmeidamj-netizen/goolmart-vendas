@@ -1,16 +1,14 @@
-import * as Location from "expo-location";
 import { useState } from "react";
 import { Linking, ScrollView, Text, View } from "react-native";
 
 import { ActionButton } from "@/components/shop/ActionButton";
+import { locateNow, mapsUrl } from "@/components/shop/LocationSync";
 import { useToast } from "@/components/ui/Toast";
-import { saveLocation, useAccount } from "@/lib/account";
+import { useAccount } from "@/lib/account";
 import { dayLabel } from "@/lib/dates";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
-
-const mapsUrl = (latitude: number, longitude: number) => `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
 
 export default function LocationScreen() {
   const toast = useToast();
@@ -21,13 +19,10 @@ export default function LocationScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      const permission = await Location.requestForegroundPermissionsAsync();
-      if (!permission.granted) {
+      if (!(await locateNow())) {
         toast.show({ message: "Autorize a localização nas definições do telemóvel" });
         return;
       }
-      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      saveLocation({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy ?? undefined, at: Date.now() });
       success();
     } catch {
       toast.show({ message: "Não foi possível obter a localização. Ligue o GPS e tente de novo" });

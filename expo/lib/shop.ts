@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import type { Place } from "./account";
 import { addLines, type Lines, setQuantity as withQuantity, totals } from "./cart";
 import { priceOf, productById } from "./catalog";
 
@@ -19,47 +20,15 @@ export type Order = {
   hours: string;
   payment: string;
   address: string;
-  /** An example order the app starts with, until the person clears them. */
-  sample?: boolean;
+  /** The delivery point from the phone's GPS, when allowed. */
+  location?: Place;
 };
 
 type Shop = { cart: Lines; orders: Order[]; address: string };
 
 const KEY = "goolmart:shop:v1";
-const DAY = 86400000;
 
-function sampleOrder(number: number, daysAgo: number, cart: Lines, now: number): Order {
-  const t = totals(cart, priceOf);
-  const createdAt = now - daysAgo * DAY;
-  return {
-    id: `exemplo-${number}`,
-    number,
-    createdAt,
-    lines: Object.entries(cart).map(([id, quantity]) => ({ id, quantity, price: priceOf(id) })),
-    subtotal: t.subtotal,
-    delivery: t.delivery,
-    total: t.total,
-    deliverAt: createdAt,
-    hours: "16h–18h",
-    payment: "Dinheiro na entrega",
-    address: "",
-    sample: true,
-  };
-}
-
-function initial(): Shop {
-  const now = Date.now();
-  return {
-    cart: {},
-    address: "",
-    orders: [
-      sampleOrder(1042, 3, { arroz: 1, ovos: 1, leite: 4, pao: 2, banana: 2, agua: 2 }, now),
-      sampleOrder(1041, 12, { frango: 1, tomate: 2, cebola: 1, oleo: 1, feijao: 2, sumo: 2 }, now),
-    ],
-  };
-}
-
-let shop: Shop = initial();
+let shop: Shop = { cart: {}, orders: [], address: "" };
 const listeners = new Set<() => void>();
 
 function commit(next: Shop) {
@@ -72,7 +41,10 @@ AsyncStorage.getItem(KEY)
   .then((saved) => {
     if (!saved) return;
     const parsed = JSON.parse(saved) as Partial<Shop>;
-    shop = { cart: parsed.cart ?? {}, orders: parsed.orders ?? [], address: parsed.address ?? "" };
+    // Drops the example orders and the products that earlier versions saved on the phone.
+    const cart = Object.fromEntries(Object.entries(parsed.cart ?? {}).filter(([id]) => productById(id)));
+    const orders = (parsed.orders ?? []).filter((o) => !o.id.startsWith("exemplo-"));
+    shop = { cart, orders, address: parsed.address ?? "" };
     for (const notify of listeners) notify();
   })
   .catch(() => {});
@@ -110,7 +82,7 @@ export function setAddress(address: string) {
   commit({ ...shop, address });
 }
 
-export function placeOrder(choice: { deliverAt: number; hours: string; payment: string }): Order {
+export function placeOrder(choice: { deliverAt: number; hours: string; payment: string; location?: Place }): Order {
   const t = totals(shop.cart, priceOf);
   const order: Order = {
     id: Date.now().toString(36),
@@ -125,8 +97,4 @@ export function placeOrder(choice: { deliverAt: number; hours: string; payment: 
   };
   commit({ ...shop, cart: {}, orders: [order, ...shop.orders] });
   return order;
-}
-
-export function clearSampleOrders() {
-  commit({ ...shop, orders: shop.orders.filter((o) => !o.sample) });
 }

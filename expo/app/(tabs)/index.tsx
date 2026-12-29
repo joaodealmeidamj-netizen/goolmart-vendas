@@ -62,9 +62,6 @@ export default function HomeScreen() {
               autoCorrect={false}
             />
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Ler código" onPress={() => toast.show({ message: "Leitor de códigos disponível em breve" })} className="h-[48px] w-[48px] items-center justify-center rounded-card bg-input">
-            <SymbolView {...symbolProps("qrcode")} size={24} tintColor={c.foreground} />
-          </Pressable>
         </View>
 
         {searching ? null : (
@@ -91,14 +88,8 @@ export default function HomeScreen() {
               ))}
             </View>
 
-            <View className="mx-inset" style={{ width: inner, aspectRatio: 743 / 213 }}>
-              <Image source={require("../../assets/home/promos.jpg")} style={{ width: "100%", height: "100%" }} />
-              <View className="absolute inset-0 flex-row">
-                <Pressable accessibilityRole="button" accessibilityLabel="Ofertas da semana, até 50% de desconto" onPress={() => router.navigate("/offers")} className="flex-1" />
-                <Pressable accessibilityRole="button" accessibilityLabel="Entrega rápida" onPress={() => toast.show({ message: "Entregamos no Huambo e em todo Angola" })} className="flex-1" />
-              </View>
-            </View>
-
+            {featuredIds.length === 0 ? null : (
+              <>
             <View className="flex-row items-center justify-between px-inset">
               <Text accessibilityRole="header" className="text-[19px] font-bold text-foreground">
                 Produtos em Destaque
@@ -115,13 +106,17 @@ export default function HomeScreen() {
                 return product ? <DealCard key={id} product={product} width={deal} /> : null;
               })}
             </ScrollView>
+              </>
+            )}
           </>
         )}
 
         <Text accessibilityRole="header" className="px-inset pt-stack text-[19px] font-bold text-foreground">
           {searching ? "Resultados" : "Todos os produtos"}
         </Text>
-        {list.length === 0 ? <Text className="px-inset text-[15px] text-muted-foreground">Não encontrámos “{query.trim()}”.</Text> : null}
+        {list.length === 0 ? (
+          <Text className="px-inset text-[15px] text-muted-foreground">{searching ? `Não encontrámos “${query.trim()}”.` : "Ainda não há produtos na loja."}</Text>
+        ) : null}
         <ProductGrid products={list} />
       </ScrollView>
     </KeyboardAvoidingView>

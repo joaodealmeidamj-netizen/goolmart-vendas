@@ -19,8 +19,7 @@ export default function ProfileScreen() {
   const c = useThemeColors();
   const toast = useToast();
   const account = useAccount();
-  // The example orders the app starts with are not the person's own.
-  const orders = useShop().orders.filter((o) => !o.sample).length;
+  const orders = useShop().orders.length;
   const locked = useLockEnabled() === true;
   const [leaving, setLeaving] = useState(false);
 
@@ -71,7 +70,7 @@ export default function ProfileScreen() {
       </Section>
 
       <Section title="Conta e segurança">
-        <Row icon="person" label="Dados pessoais" detail="Foto, nome, telefone e morada" href="/profile-edit" />
+        <Row icon="person" label="Dados pessoais" detail="Foto, nome, telefone e referência" href="/profile-edit" />
         <View className="min-h-[60px] flex-row items-center gap-item">
           <SymbolView {...symbolProps("lock")} size={24} tintColor={c.mutedForeground} />
           <View className="flex-1">

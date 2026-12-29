@@ -50,7 +50,7 @@ export default function ProfileEditScreen() {
         </Pressable>
         <Field label="Nome" value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
         <Field label="Telefone (+244)" value={phone} onChangeText={(t) => setPhone(t.replace(/\D/g, "").slice(0, 9))} keyboardType="number-pad" />
-        <Field label="Morada de entrega" value={place} onChangeText={setPlace} autoComplete="street-address" />
+        <Field label="Referência de entrega" value={place} onChangeText={setPlace} autoComplete="street-address" />
         <ActionButton label="Guardar" onPress={save} />
       </ScrollView>
     </KeyboardAvoidingView>

@@ -1,15 +1,17 @@
 import { Redirect, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Input } from "@/components/ui/Input";
 import { ActionButton } from "@/components/shop/ActionButton";
+import { locateNow, mapsUrl } from "@/components/shop/LocationSync";
 import { PriceTag } from "@/components/shop/PriceTag";
+import { useAccount } from "@/lib/account";
 import { countItems, totals } from "@/lib/cart";
 import { priceOf } from "@/lib/catalog";
-import { deliverySlots } from "@/lib/dates";
+import { dayLabel, deliverySlots } from "@/lib/dates";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/money";
@@ -26,21 +28,38 @@ export default function CheckoutScreen() {
   const [slotId, setSlotId] = useState(slots[0].id);
   const [payment, setPayment] = useState(payments[0]);
   const [missingAddress, setMissingAddress] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationFailed, setLocationFailed] = useState(false);
+  const place = useAccount()?.location;
   const placed = useRef(false);
   const sum = totals(cart, priceOf);
 
   if (countItems(cart) === 0 && !placed.current) return <Redirect href="/cart" />;
 
   const confirm = () => {
-    if (address.trim() === "") {
+    if (!place && address.trim() === "") {
       setMissingAddress(true);
       return;
     }
     const slot = slots.find((s) => s.id === slotId) ?? slots[0];
     placed.current = true;
-    const order = placeOrder({ deliverAt: slot.at, hours: slot.hours, payment });
+    const order = placeOrder({ deliverAt: slot.at, hours: slot.hours, payment, location: place });
     success();
     router.replace(`/order/${order.id}?novo=1`);
+  };
+
+  const locate = async () => {
+    if (locating) return;
+    setLocating(true);
+    try {
+      const ok = await locateNow();
+      setLocationFailed(!ok);
+      if (ok) setMissingAddress(false);
+    } catch {
+      setLocationFailed(true);
+    } finally {
+      setLocating(false);
+    }
   };
 
   return (
@@ -51,22 +70,38 @@ export default function CheckoutScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: space.group }]}
       >
-        <Heading>Morada de entrega</Heading>
+        <Heading>Onde entregar</Heading>
+        <View className="gap-stack rounded-card bg-card p-inset">
+          <Text className="text-[17px] font-semibold leading-[22px] text-foreground">
+            {place ? "Na minha localização" : "Localização ainda não obtida"}
+          </Text>
+          {place ? (
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">
+              Guardada {dayLabel(place.at)}
+              {place.accuracy ? `, precisão de cerca de ${Math.round(place.accuracy)} m` : ""}
+            </Text>
+          ) : null}
+          <ActionButton label={locating ? "A localizar…" : place ? "Atualizar localização" : "Usar a minha localização"} onPress={locate} />
+          {place ? <ActionButton label="Ver no mapa" onPress={() => Linking.openURL(mapsUrl(place.latitude, place.longitude)).catch(() => {})} /> : null}
+        </View>
+        {locationFailed ? (
+          <Text className="pt-stack text-[15px] leading-[20px] text-destructive">
+            Não foi possível obter a localização. Ligue o GPS, autorize a app ou escreva a morada.
+          </Text>
+        ) : null}
         <Input
-          accessibilityLabel="Morada de entrega"
+          accessibilityLabel={place ? "Referência, opcional" : "Morada de entrega"}
           value={address}
           onChangeText={(text) => {
             setAddress(text);
             if (text.trim() !== "") setMissingAddress(false);
           }}
-          placeholder="Rua, número, bairro e uma referência"
-          textContentType="fullStreetAddress"
-          autoComplete="street-address"
+          placeholder={place ? "Referência (opcional)" : "Rua, bairro e uma referência"}
           multiline
-          className="min-h-[72px] text-[17px]"
+          className="mt-item min-h-[72px] text-[17px]"
         />
         {missingAddress ? (
-          <Text className="pt-stack text-[15px] leading-[20px] text-destructive">Escreva a morada para onde levamos as compras.</Text>
+          <Text className="pt-stack text-[15px] leading-[20px] text-destructive">Use a sua localização ou escreva a morada.</Text>
         ) : null}
 
         <Heading className="pt-group">Quando entregar</Heading>

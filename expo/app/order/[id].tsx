@@ -1,11 +1,12 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, Linking, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { ActionButton } from "@/components/shop/ActionButton";
+import { mapsUrl } from "@/components/shop/LocationSync";
 import { PriceTag } from "@/components/shop/PriceTag";
 import { productById } from "@/lib/catalog";
 import { dayLabel } from "@/lib/dates";
@@ -31,7 +32,7 @@ export default function OrderScreen() {
 
   const isNew = novo === "1";
   const items = order.lines.reduce((sum, line) => sum + line.quantity, 0);
-  const delivery = order.sample ? `Entregue ${dayLabel(order.createdAt)}` : `Entrega ${dayLabel(order.deliverAt)}, ${order.hours}`;
+  const delivery = `Entrega ${dayLabel(order.deliverAt)}, ${order.hours}`;
 
   const repeat = () => {
     const before = repeatOrder(order);
@@ -62,6 +63,15 @@ export default function OrderScreen() {
             <View className="gap-stack px-margin pt-inset">
               {isNew ? <Fact label="Número" value={String(order.number)} /> : null}
               {order.address ? <Fact label="Morada" value={order.address} /> : null}
+              {order.location ? (
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => Linking.openURL(mapsUrl(order.location!.latitude, order.location!.longitude)).catch(() => {})}
+                  className="min-h-[44px] justify-center"
+                >
+                  <Text className="text-[17px] font-semibold text-primary">Ver ponto de entrega no mapa</Text>
+                </Pressable>
+              ) : null}
               <Fact label="Pagamento" value={order.payment} />
             </View>
           </View>

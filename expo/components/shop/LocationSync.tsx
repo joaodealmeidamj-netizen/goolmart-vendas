@@ -5,6 +5,17 @@ import { AppState } from "react-native";
 import { saveLocation, useAccount } from "@/lib/account";
 import { useLaunched } from "@/lib/launch";
 
+/** Asks for permission if needed and saves the point. False when the person refused; throws with no GPS fix. */
+export async function locateNow(): Promise<boolean> {
+  const permission = await Location.requestForegroundPermissionsAsync();
+  if (!permission.granted) return false;
+  const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+  saveLocation({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy ?? undefined, at: Date.now() });
+  return true;
+}
+
+export const mapsUrl = (latitude: number, longitude: number) => `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+
 /**
  * Like other apps: the phone asks once for permission after sign-up, then the delivery point
  * is refreshed each time the app is opened. Only while the app is in use, never in the background.

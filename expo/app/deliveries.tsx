@@ -9,14 +9,13 @@ import { productById } from "@/lib/catalog";
 import { dayLabel } from "@/lib/dates";
 import { readable } from "@/lib/layout";
 import { formatMoney } from "@/lib/money";
-import { clearSampleOrders, type Order, useShop } from "@/lib/shop";
+import { type Order, useShop } from "@/lib/shop";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 export default function DeliveriesScreen() {
   const { orders } = useShop();
   const insets = useSafeAreaInsets();
-  const hasSamples = orders.some((o) => o.sample);
 
   if (orders.length === 0) {
     return (
@@ -36,20 +35,6 @@ export default function DeliveriesScreen() {
       data={orders}
       keyExtractor={(o) => o.id}
       contentContainerStyle={[readable, { paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.group }]}
-      ListHeaderComponent={
-        <View className="pb-stack">
-          {hasSamples ? (
-            <View className="flex-row items-center justify-between">
-              <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">Estes são pedidos de exemplo.</Text>
-              <Pressable accessibilityRole="button" onPress={clearSampleOrders} className="min-h-[44px] justify-center pl-inset active:opacity-60">
-                <Text className="text-[15px] font-semibold text-foreground" style={{ textDecorationLine: "underline" }}>
-                  Limpar exemplos
-                </Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </View>
-      }
       ItemSeparatorComponent={Separator}
       renderItem={({ item }) => <OrderRow order={item} />}
     />
@@ -58,7 +43,6 @@ export default function DeliveriesScreen() {
 
 /** What the app knows from the chosen window. It does not track the van. */
 function status(order: Order) {
-  if (order.sample) return "Entregue (exemplo)";
   const end = /–(\d+)h/.exec(order.hours)?.[1];
   const closes = new Date(order.deliverAt).setHours(Number(end ?? 23), 0, 0, 0);
   return Date.now() < closes ? `Agendada: ${dayLabel(order.deliverAt)}, ${order.hours}` : "O horário de entrega já passou";
