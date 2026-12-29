@@ -1,0 +1,139 @@
+import { Image } from "expo-image";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
+import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { formatPhone, signUp } from "@/lib/account";
+import { success } from "@/lib/haptics";
+import { setLogoTarget, useLaunched } from "@/lib/launch";
+import { READABLE_WIDTH } from "@/lib/layout";
+import { useThemeColors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+
+const LOGO = 112;
+
+export default function WelcomeScreen() {
+  const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const width = Math.min(useWindowDimensions().width, READABLE_WIDTH);
+  const launched = useLaunched();
+  const logo = useRef<ComponentRef<typeof View>>(null);
+  const [step, setStep] = useState(0);
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const phoneOk = /^9\d{8}$/.test(phone);
+  const nameOk = name.trim().length >= 2;
+  const ready = step === 0 ? phoneOk : nameOk;
+
+  // The two steps sit side by side and slide as one, so going back retraces the same path.
+  const position = useSharedValue(0);
+  useEffect(() => {
+    position.value = withSpring(step, { duration: 550, dampingRatio: 1 });
+  }, [step, position]);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: -position.value * width }] }));
+
+  useEffect(() => {
+    if (step === 0) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      setStep(0);
+      return true;
+    });
+    return () => back.remove();
+  }, [step]);
+
+  const next = () => {
+    if (!ready) return;
+    success();
+    Keyboard.dismiss();
+    if (step === 0) setStep(1);
+    else signUp({ phone, name: name.trim() });
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1, alignItems: "center", paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }}
+      >
+        <View
+          ref={logo}
+          style={{ width: LOGO, height: LOGO, opacity: launched ? 1 : 0 }}
+          onLayout={() => logo.current?.measureInWindow((x, y) => setLogoTarget({ x, y, size: LOGO }))}
+        >
+          <Image source={require("../assets/icon.png")} style={{ width: LOGO, height: LOGO, borderRadius: LOGO / 4 }} accessibilityLabel="Goolmart" />
+        </View>
+
+        <View style={{ width, overflow: "hidden" }}>
+          <Animated.View style={[{ flexDirection: "row", width: width * 2 }, slide]}>
+            <View style={{ width }} className="items-center px-margin pt-inset" aria-hidden={step !== 0} importantForAccessibility={step === 0 ? "auto" : "no-hide-descendants"}>
+              <Text accessibilityRole="header" className="text-center text-[24px] font-bold text-foreground">
+                Bem-vindo à Goolmart
+              </Text>
+              <Text className="pt-stack text-center text-[15px] text-muted-foreground">Escreve o teu número de telefone</Text>
+              <View className="w-full flex-row gap-item pt-group">
+                <View className="min-h-[52px] flex-row items-center gap-stack border-b-2 border-primary">
+                  <Image source={require("../assets/angola.png")} style={{ width: 33, height: 22, borderRadius: 3 }} accessibilityLabel="Angola" />
+                  <Text className="text-[20px] text-foreground">+244</Text>
+                </View>
+                <TextInput
+                  accessibilityLabel="Número de telefone"
+                  className="min-h-[52px] min-w-0 flex-1 border-b-2 border-primary text-[20px] text-foreground"
+                  placeholder="923 456 789"
+                  placeholderTextColor={c.mutedForeground}
+                  keyboardType="number-pad"
+                  autoComplete="tel"
+                  editable={step === 0}
+                  value={formatPhone(phone)}
+                  onChangeText={(text) => {
+                    const digits = text.replace(/\D/g, "");
+                    // Autofill brings the country code along; the field already shows it.
+                    setPhone((digits.length > 9 && digits.startsWith("244") ? digits.slice(3) : digits).slice(0, 9));
+                  }}
+                  onSubmitEditing={next}
+                />
+              </View>
+              {phone.length === 9 && !phoneOk ? <Text className="pt-stack text-[13px] text-destructive">O número deve começar por 9.</Text> : null}
+            </View>
+
+            <View style={{ width }} className="items-center px-margin pt-inset" aria-hidden={step !== 1} importantForAccessibility={step === 1 ? "auto" : "no-hide-descendants"}>
+              <Text accessibilityRole="header" className="text-center text-[24px] font-bold text-foreground">
+                Como te chamas?
+              </Text>
+              <Text className="pt-stack text-center text-[15px] text-muted-foreground">Só para sabermos a quem entregar</Text>
+              <TextInput
+                accessibilityLabel="O teu nome"
+                className="mt-group min-h-[52px] w-full border-b-2 border-primary text-[20px] text-foreground"
+                placeholder="O teu nome"
+                placeholderTextColor={c.mutedForeground}
+                autoCapitalize="words"
+                autoComplete="name"
+                maxLength={40}
+                editable={step === 1}
+                value={name}
+                onChangeText={setName}
+                onSubmitEditing={next}
+              />
+              <Pressable accessibilityRole="button" onPress={() => setStep(0)} className="min-h-[44px] justify-center pt-stack">
+                <Text className="text-[14px] font-semibold text-foreground">‹ Mudar número</Text>
+              </Pressable>
+            </View>
+          </Animated.View>
+        </View>
+
+        <View className="flex-1" />
+        <View style={{ width }} className="px-margin pt-inset">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !ready }}
+            disabled={!ready}
+            onPress={next}
+            className={cn("min-h-[54px] items-center justify-center rounded-full bg-primary active:opacity-80", !ready && "opacity-40")}
+          >
+            <Text className="text-[17px] font-bold text-primary-foreground">{step === 0 ? "Continuar" : "Começar a comprar"}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

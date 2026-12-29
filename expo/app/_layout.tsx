@@ -18,6 +18,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { LaunchSplash } from "../components/shop/LaunchSplash";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { useAccount } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -60,6 +61,7 @@ export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
+  const account = useAccount();
   // The shelf-label lettering; the app still opens in the system face if it fails to load.
   const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_700Bold });
 
@@ -76,7 +78,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady || (!fontsLoaded && !fontError)) return null;
+  if (account === undefined || !entranceReady || (!fontsLoaded && !fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -101,10 +103,15 @@ export default function RootLayout() {
                       ...platformStackOptions,
                     }}
                   >
-                    <Stack.Screen name="(tabs)" />
-                    <Stack.Screen name="orders" options={{ headerShown: true, title: "Os meus pedidos" }} />
-                    <Stack.Screen name="checkout" options={{ headerShown: true, title: "Finalizar pedido" }} />
-                    <Stack.Screen name="order/[id]" options={{ headerShown: true, title: "Pedido" }} />
+                    <Stack.Protected guard={account === null}>
+                      <Stack.Screen name="welcome" options={{ animation: "fade" }} />
+                    </Stack.Protected>
+                    <Stack.Protected guard={account !== null}>
+                      <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+                      <Stack.Screen name="orders" options={{ headerShown: true, title: "Os meus pedidos" }} />
+                      <Stack.Screen name="checkout" options={{ headerShown: true, title: "Finalizar pedido" }} />
+                      <Stack.Screen name="order/[id]" options={{ headerShown: true, title: "Pedido" }} />
+                    </Stack.Protected>
                   </Stack>
                 </ExpandHost>
                 <ToastHost />
