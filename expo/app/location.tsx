@@ -5,6 +5,7 @@ import { ActionButton } from "@/components/shop/ActionButton";
 import { locateNow, mapsUrl } from "@/components/shop/LocationSync";
 import { useToast } from "@/components/ui/Toast";
 import { useAccount } from "@/lib/account";
+import { addressLines } from "@/lib/address";
 import { dayLabel } from "@/lib/dates";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -14,6 +15,7 @@ export default function LocationScreen() {
   const toast = useToast();
   const place = useAccount()?.location;
   const [busy, setBusy] = useState(false);
+  const address = place ? addressLines(place) : undefined;
 
   const locate = async () => {
     if (busy) return;
@@ -39,9 +41,12 @@ export default function LocationScreen() {
     <ScrollView className="bg-background" contentContainerStyle={[readable, { padding: space.margin, gap: space.inset }]}>
       {place ? (
         <View className="gap-inline rounded-card border border-border p-inset">
-          <Text className="text-[17px] font-bold text-foreground">Localização guardada {dayLabel(place.at)}</Text>
+          <Text className="text-[13px] text-muted-foreground">Localização guardada {dayLabel(place.at)}</Text>
+          <Text selectable className="text-[17px] font-bold text-foreground">
+            {address?.title ?? "Rua ainda não identificada"}
+          </Text>
           <Text selectable className="text-[15px] text-muted-foreground">
-            {place.latitude.toFixed(5)}, {place.longitude.toFixed(5)}
+            {address ? address.detail : "Ligue a internet e toque em Atualizar localização."}
           </Text>
           {place.accuracy ? <Text className="text-[13px] text-muted-foreground">Precisão de cerca de {Math.round(place.accuracy)} m</Text> : null}
         </View>

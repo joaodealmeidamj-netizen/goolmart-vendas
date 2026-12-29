@@ -2,7 +2,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 /** Who is shopping. Kept on the phone only; the number is not verified until SMS codes are added. */
-export type Place = { latitude: number; longitude: number; accuracy?: number; at: number };
+export type Place = {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+  at: number;
+  /** Named by the phone's geocoder; missing when offline or on the web. */
+  address?: { street?: string; district?: string; city?: string; province?: string };
+};
 export type Account = { phone: string; name: string; photo?: string; location?: Place };
 
 const KEY = "goolmart:account:v1";

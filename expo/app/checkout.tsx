@@ -9,6 +9,7 @@ import { ActionButton } from "@/components/shop/ActionButton";
 import { locateNow, mapsUrl } from "@/components/shop/LocationSync";
 import { PriceTag } from "@/components/shop/PriceTag";
 import { useAccount } from "@/lib/account";
+import { addressLines } from "@/lib/address";
 import { countItems, totals } from "@/lib/cart";
 import { priceOf } from "@/lib/catalog";
 import { dayLabel, deliverySlots } from "@/lib/dates";
@@ -73,10 +74,11 @@ export default function CheckoutScreen() {
         <Heading>Onde entregar</Heading>
         <View className="gap-stack rounded-card bg-card p-inset">
           <Text className="text-[17px] font-semibold leading-[22px] text-foreground">
-            {place ? "Na minha localização" : "Localização ainda não obtida"}
+            {place ? (addressLines(place)?.title ?? "Na minha localização") : "Localização ainda não obtida"}
           </Text>
           {place ? (
             <Text className="text-[13px] leading-[18px] text-muted-foreground">
+              {addressLines(place)?.detail ? `${addressLines(place)?.detail}\n` : ""}
               Guardada {dayLabel(place.at)}
               {place.accuracy ? `, precisão de cerca de ${Math.round(place.accuracy)} m` : ""}
             </Text>

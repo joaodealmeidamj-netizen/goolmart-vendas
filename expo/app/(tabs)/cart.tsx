@@ -10,6 +10,7 @@ import { PriceTag } from "@/components/shop/PriceTag";
 import { QuantityControl } from "@/components/shop/QuantityControl";
 import { useTabScreenInsets } from "@/components/shop/useTabScreenInsets";
 import { useAccount } from "@/lib/account";
+import { addressLines } from "@/lib/address";
 import { countItems, FREE_DELIVERY_FROM, totals } from "@/lib/cart";
 import { priceOf, type Product, productById, products } from "@/lib/catalog";
 import { readable } from "@/lib/layout";
@@ -124,7 +125,7 @@ export default function CartScreen() {
             ) : null}
             <Pressable accessibilityRole="button" onPress={() => router.push("/location")} className="rounded-card bg-card p-inset active:opacity-70">
               <Text className="text-[13px] leading-[18px] text-muted-foreground">Entregar em</Text>
-              <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{place ? "Na minha localização" : "Ativar a localização"}</Text>
+              <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{place ? (addressLines(place)?.title ?? "Na minha localização") : "Ativar a localização"}</Text>
             </Pressable>
             <Row label="Compras" value={formatMoney(sum.subtotal)} />
             <Row label="Entrega" value={sum.delivery === 0 ? "Grátis" : formatMoney(sum.delivery)} />
