@@ -1,8 +1,8 @@
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import Animated, { FadeInRight, FadeOutLeft, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatPhone, signUp } from "@/lib/account";
@@ -45,12 +45,14 @@ export default function WelcomeScreen() {
     else signUp({ phone, name: name.trim() });
   };
 
+  // Both pages share one parent, so the old one can leave while the next one arrives.
+  let page;
   if (!started) {
     // Measures come from the 837 × 1879 artwork; short screens shrink it so nothing overlaps.
     const art = Math.min(width, window.height * 0.47);
     const s = art / 837;
-    return (
-      <View className="flex-1 items-center overflow-hidden" style={{ backgroundColor: "#FFFFFF" }}>
+    page = (
+      <Animated.View key="intro" exiting={FadeOutLeft.duration(260)} className="items-center overflow-hidden" style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF" }]}>
         <StatusBar style="dark" />
         <Image source={require("../assets/welcome/top.png")} style={{ width: art, height: 945 * s }} accessibilityLabel="Goolmart" />
         <Image source={require("../assets/welcome/bottom.png")} style={{ position: "absolute", bottom: 0, width: art, height: 689 * s }} />
@@ -70,14 +72,14 @@ export default function WelcomeScreen() {
         >
           <Text style={{ fontSize: 42 * s, fontWeight: "700", color: "#FFFFFF" }}>Continuar</Text>
         </Pressable>
-      </View>
+      </Animated.View>
     );
-  }
+  } else {
 
   const art = Math.min(width * 0.85, window.height * 0.4);
 
-  return (
-    <Animated.View entering={FadeIn.duration(350)} style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+    page = (
+    <Animated.View key="form" entering={FadeInRight.duration(380)} style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF" }]}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <StatusBar style="dark" />
       <ScrollView
@@ -160,5 +162,8 @@ export default function WelcomeScreen() {
       </ScrollView>
     </KeyboardAvoidingView>
     </Animated.View>
-  );
+    );
+  }
+
+  return <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>{page}</View>;
 }
