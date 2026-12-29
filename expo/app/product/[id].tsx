@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/native";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { ActionButton } from "@/components/shop/ActionButton";
+import { FavoriteButton } from "@/components/shop/FavoriteButton";
 import { PriceTag } from "@/components/shop/PriceTag";
 import { QuantityControl } from "@/components/shop/QuantityControl";
 import { productById } from "@/lib/catalog";
@@ -37,9 +38,12 @@ export default function ProductScreen() {
           <Image source={product.image} contentFit="cover" style={{ flex: 1 }} accessibilityLabel={product.name} />
         </ZoomTarget>
         <View className="gap-stack px-margin pt-inset">
-          <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground">
-            {product.name}
-          </Text>
+          <View className="flex-row items-center gap-item">
+            <Text accessibilityRole="header" className="flex-1 font-display text-[34px] leading-[40px] text-foreground">
+              {product.name}
+            </Text>
+            <FavoriteButton id={product.id} name={product.name} />
+          </View>
           <Text className="text-[17px] leading-[22px] text-muted-foreground">{product.unit}</Text>
           <View className="flex-row items-center gap-item pt-stack">
             <PriceTag value={product.price} size="lg" />

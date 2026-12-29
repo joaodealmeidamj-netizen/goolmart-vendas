@@ -24,11 +24,11 @@ export type Order = {
   location?: Place;
 };
 
-type Shop = { cart: Lines; orders: Order[]; address: string };
+type Shop = { cart: Lines; orders: Order[]; address: string; favorites: string[] };
 
 const KEY = "goolmart:shop:v1";
 
-let shop: Shop = { cart: {}, orders: [], address: "" };
+let shop: Shop = { cart: {}, orders: [], address: "", favorites: [] };
 const listeners = new Set<() => void>();
 
 function commit(next: Shop) {
@@ -44,7 +44,7 @@ AsyncStorage.getItem(KEY)
     // Drops the example orders and the products that earlier versions saved on the phone.
     const cart = Object.fromEntries(Object.entries(parsed.cart ?? {}).filter(([id]) => productById(id)));
     const orders = (parsed.orders ?? []).filter((o) => !o.id.startsWith("exemplo-"));
-    shop = { cart, orders, address: parsed.address ?? "" };
+    shop = { cart, orders, address: parsed.address ?? "", favorites: parsed.favorites ?? [] };
     for (const notify of listeners) notify();
   })
   .catch(() => {});
@@ -76,6 +76,11 @@ export function repeatOrder(order: Order): Lines {
 
 export function restoreCart(cart: Lines) {
   commit({ ...shop, cart });
+}
+
+export function toggleFavorite(id: string) {
+  const favorites = shop.favorites.includes(id) ? shop.favorites.filter((f) => f !== id) : [id, ...shop.favorites];
+  commit({ ...shop, favorites });
 }
 
 export function setAddress(address: string) {

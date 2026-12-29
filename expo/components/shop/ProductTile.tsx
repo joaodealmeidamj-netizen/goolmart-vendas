@@ -6,6 +6,7 @@ import type { Product } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
 import { setQuantity } from "@/lib/shop";
 
+import { FavoriteButton } from "./FavoriteButton";
 import { PriceTag } from "./PriceTag";
 import { QuantityControl } from "./QuantityControl";
 
@@ -32,6 +33,9 @@ export function ProductTile({ product, quantity, width }: { product: Product; qu
           </View>
         </View>
       </ZoomLink>
+      <View style={{ position: "absolute", right: 8, top: 8 }}>
+        <FavoriteButton id={product.id} name={product.name} />
+      </View>
       {/* On the picture's corner, outside the link, so adding never opens the product. */}
       <View style={{ position: "absolute", right: 8, top: width - 52 }}>
         <QuantityControl name={product.name} quantity={quantity} onChange={(q) => setQuantity(product.id, q)} />
